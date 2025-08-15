@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hands-Free GM: Player Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <h1>Hands‑Free Game Master</h1>
+      <p class="sub">Voice-only player registration with speaker identification by pitch.</p>
+    </header>
+
+    <section class="panel">
+      <button id="startBtn" class="primary">Tap to Start</button>
+      <div id="status" class="status">Awaiting start…</div>
+
+      <div class="viz">
+        <canvas id="meter" width="320" height="60" aria-hidden="true"></canvas>
+        <div class="hint">Stay close to the mic. Speak clearly when prompted.</div>
+      </div>
+
+      <div id="prompt" class="prompt">—</div>
+
+      <section class="players">
+        <h2>Registered Players</h2>
+        <ul id="playersList" class="players-list"></ul>
+      </section>
+
+      <section class="log">
+        <h3>Transcript</h3>
+        <div id="transcript" class="transcript" role="log" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "app": "./app.js",
+        "vad": "./vad.js",
+        "gm": "./gm.js",
+        "audio": "./audio.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import "./app.js";
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+

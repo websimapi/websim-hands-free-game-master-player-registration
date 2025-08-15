@@ -1,0 +1,132 @@
+:root {
+  --bg: #ffffff;
+  --fg: #0f1115;
+  --muted: #6b7280;
+  --accent: #111827;
+  --line: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  margin: 0;
+  font-family: "Noto Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.header h1 {
+  margin: 0 0 8px 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  margin: 0 0 24px 0;
+  color: var(--muted);
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.primary {
+  appearance: none;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.primary:active { transform: scale(0.98); }
+.primary[disabled] { filter: saturate(0.2); cursor: default; }
+
+.status {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.viz {
+  margin: 18px 0 8px 0;
+}
+#meter {
+  width: 100%;
+  height: 60px;
+  background: #fafafa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.prompt {
+  margin: 12px 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.players {
+  margin-top: 8px;
+}
+.players h2 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+.players-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+.players-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.players-list li:last-child { border-bottom: none; }
+.badge {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.log {
+  margin-top: 16px;
+}
+.log h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+.transcript {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 80px;
+  padding: 10px;
+  background: #fafafa;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
