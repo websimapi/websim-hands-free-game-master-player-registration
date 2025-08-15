@@ -63,6 +63,7 @@ const els = {
 
 let lastSegmentPitch = null;
 let currentSegmentActive = false;
+let gm, listener, vad;
 
 // Initialize everything on start
 els.startBtn.addEventListener("click", async () => {
@@ -71,23 +72,37 @@ els.startBtn.addEventListener("click", async () => {
     els.status.textContent = "Initializing audio…";
     await initAudio();
 
-    const gm = new GameMaster({
+    gm = new GameMaster({
       onPrompt: (t) => { els.prompt.textContent = t; },
       onPlayersUpdate: (players) => renderPlayers(players),
       onLog: (line) => appendLog(line),
     });
 
-    const listener = new Listener(async (finalText) => {
+    listener = new Listener(async (finalText) => {
       // Use the last measured segment pitch for this utterance
       await gm.handleUtterance({ text: finalText, pitchHz: lastSegmentPitch });
     });
 
-    const vad = new VADPitch(({ pitchHz }) => {
+    vad = new VADPitch(({ pitchHz }) => {
       lastSegmentPitch = pitchHz || null;
       currentSegmentActive = false;
     });
     vad.attachMeter(els.meter);
     vad.start();
+
+    // Half-duplex control: pause listening while TTS speaks
+    window.addEventListener("tts-start", () => {
+      els.status.textContent = "Speaking…";
+      listener.stop();
+      vad.pause();
+    });
+    window.addEventListener("tts-end", () => {
+      setTimeout(() => {
+        vad.resume();
+        listener.start();
+        els.status.textContent = "Listening…";
+      }, 300);
+    });
 
     listener.start();
     els.status.textContent = "Listening…";
@@ -145,4 +160,3 @@ function updateTranscript(text, isFinal) {
     }
   }
 }
-

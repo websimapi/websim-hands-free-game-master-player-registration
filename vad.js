@@ -13,6 +13,7 @@ export class VADPitch {
     this.canvas = null;
     this.meterCtx = null;
     this.meterData = new Uint8Array(0);
+    this.paused = false;
   }
 
   attachMeter(canvas) {
@@ -82,8 +83,15 @@ export class VADPitch {
       ctx.fillRect(0, 0, barW, h);
     }
 
+    if (this.paused) {
+      return requestAnimationFrame(this.loop);
+    }
+
     requestAnimationFrame(this.loop);
   }
+
+  pause() { this.paused = true; this.active = false; this.segment = []; }
+  resume() { this.paused = false; }
 }
 
 // Simple autocorrelation pitch estimator
@@ -131,4 +139,3 @@ function estimatePitch(samples, sampleRate) {
   if (freq < 60 || freq > 400) return null; // typical speech F0
   return freq;
 }
-

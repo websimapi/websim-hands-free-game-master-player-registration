@@ -4,6 +4,7 @@ export const audio = {
   stream: null,
   analyser: null,
   source: null,
+  speaking: false,
 };
 
 export async function initAudio() {
@@ -33,9 +34,14 @@ export function speak(text, opts = {}) {
     const prefer = voices.find(v => /Google US English|Samantha|Daniel|Victoria|English \(United States\)/i.test(v.name)) || voices.find(v => /en/i.test(v.lang));
     if (prefer) utter.voice = prefer;
 
-    utter.onend = resolve;
+    utter.onend = () => {
+      audio.speaking = false;
+      window.dispatchEvent(new CustomEvent("tts-end"));
+      resolve();
+    };
     speechSynthesis.cancel(); // ensure no overlap
+    audio.speaking = true;
+    window.dispatchEvent(new CustomEvent("tts-start"));
     speechSynthesis.speak(utter);
   });
 }
-
