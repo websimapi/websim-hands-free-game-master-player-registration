@@ -8,56 +8,54 @@ class Listener {
     this.onTextFinal = onTextFinal;
     this.rec = null;
     this.active = false;
-    this.isRunning = false; // add
-    this.isStarting = false; // add
+    this.isStarting = false;
   }
   start() {
+    if (this.active || this.isStarting) return;
+    this.isStarting = true;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) throw new Error("SpeechRecognition not supported in this browser.");
-    if (this.isRunning || this.isStarting) return; // guard duplicate starts
-    if (!this.rec) { // create once and reuse
-      this.rec = new SR();
-      this.rec.lang = "en-US";
-      this.rec.interimResults = true;
-      this.rec.continuous = true;
+    if (this.rec) try { this.rec.stop(); } catch {}
+    this.rec = new SR();
+    this.rec.lang = "en-US";
+    this.rec.interimResults = true;
+    this.rec.continuous = true;
 
-      let interim = "";
-      this.rec.onresult = (e) => {
-        let finalText = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const res = e.results[i];
-          if (res.isFinal) {
-            finalText += res[0].transcript;
-          } else {
-            interim = res[0].transcript;
-            updateTranscript(interim, false);
-          }
+    let interim = "";
+    this.rec.onresult = (e) => {
+      let finalText = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) {
+          finalText += res[0].transcript;
+        } else {
+          interim = res[0].transcript;
+          updateTranscript(interim, false);
         }
-        if (finalText) {
-          updateTranscript(finalText, true);
-          this.onTextFinal?.(finalText);
-        }
-      };
-      this.rec.onstart = () => { this.isStarting = false; this.isRunning = true; }; // set flags
-      this.rec.onend = () => {
-        this.isRunning = false; this.isStarting = false; // reset flags
-        // Auto-restart to stay hands-free
-        if (this.active) {
-          setTimeout(() => this.start(), 150);
-        }
-      };
-      this.rec.onerror = () => { this.isRunning = false; this.isStarting = false; }; // reset on error
-    }
+      }
+      if (finalText) {
+        updateTranscript(finalText, true);
+        this.onTextFinal?.(finalText);
+      }
+    };
+    this.rec.onend = () => {
+      this.active = false;
+      this.isStarting = false;
+      if (this._shouldAutoRestart) {
+        setTimeout(() => this.start(), 150);
+      }
+    };
+    this.rec.onerror = () => {};
+    this._shouldAutoRestart = true;
+    try { this.rec.start(); } catch {}
     this.active = true;
-    try { this.isStarting = true; this.rec.start(); } catch (e) { this.isStarting = false; }
+    this.isStarting = false;
   }
   stop() {
+    this._shouldAutoRestart = false;
     this.active = false;
-    if (this.rec) {
-      try { this.rec.stop(); } catch (e) {}
-    }
-    this.isRunning = false;
     this.isStarting = false;
+    if (this.rec) { try { this.rec.stop(); } catch {} }
   }
 }
 
